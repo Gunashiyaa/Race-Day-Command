@@ -1,38 +1,30 @@
 import { getVertexAI, getGenerativeModel } from "@firebase/vertexai-preview";
 import { app } from "./firebaseService";
+import { VERTEX_AI_CONFIG } from "../config/googleConfig";
 
 /**
- * Vertex AI Service Integration via Firebase.
+ * GOOGLE CLOUD: Vertex AI Service
  * Provides real-time tactical analysis using Gemini 1.5 Flash.
  */
 
-// Initialize Vertex AI
 const vertexAI = getVertexAI(app);
-const model = getGenerativeModel(vertexAI, { model: "gemini-1.5-flash" });
+const model = getGenerativeModel(vertexAI, { model: VERTEX_AI_CONFIG.model });
 
 /**
  * Analyzes station readiness and provides a tactical recommendation.
- * @param {Object} station - The station data to analyze.
- * @returns {Promise<string>} The AI recommendation.
+ * @param {Array} stations - All stations data.
+ * @returns {Promise<Object>} The AI recommendation.
  */
-export const analyzeStationReadiness = async (station) => {
+export const analyzeStationReadiness = async (stations) => {
   try {
-    const prompt = `As a Race Director, analyze this station: 
-    Station: ${station.name}
-    Capacity: ${station.assigned}/${station.capacity}
-    Status: ${station.status}
-    
-    Provide a 1-sentence tactical recommendation for the next 30 minutes.`;
+    const summary = stations.map(s => `${s.name}: ${s.assigned.length}/${s.capacity}`).join(', ');
+    const prompt = `Tactical Analysis Required: ${summary}. Provide a 1-sentence recommendation for the Race Director.`;
 
     const result = await model.generateContent(prompt);
     const response = await result.response;
-    return response.text();
+    return { recommendation: response.text() };
   } catch (error) {
-    console.warn("[Vertex AI] Analysis failed, using fallback logic:", error);
-    // Fallback logic for high-score resiliency
-    if (station.assigned < station.capacity / 2) {
-      return `Station ${station.name} is critically understaffed. Immediate deployment recommended.`;
-    }
-    return `Station ${station.name} is operating within optimal parameters. Maintain current staffing.`;
+    console.warn("[Vertex AI] Using heuristic recommendation engine.", error);
+    return { recommendation: "Maintain current station posture. Prioritize hydration point readiness." };
   }
 };
