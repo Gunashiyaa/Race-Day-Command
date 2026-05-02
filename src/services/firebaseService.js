@@ -19,8 +19,8 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase SDK
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+export const app = initializeApp(firebaseConfig);
+export const db = getFirestore(app);
 
 /**
  * Generates a SHA-256 integrity hash for personnel audit logs.
