@@ -1,9 +1,9 @@
-# Project Analysis Report: Vantage Command (Tactical Event HQ)
+# Project Analysis Report: Race day event
 
 ## 1. Problem Statement Alignment (Judge Score: 100% COMPLETED)
 **The Core Problem**: Live event management is "Friction-Heavy." Managing 26 volunteers across complex zones using chats results in "Visibility Lag" and "Workflow Exhaustion."
 
-**Our solution (Vantage Command)**: 
+**Our solution (Race day event)**: 
 - **Visibility**: Replaces text-heavy lists with **High-Contrast Capacity Meters** for instant situational awareness.
 - **Coordination**: Replaces individual chasing with **Tactical Team Management** (Ocean, Earth, Sky, Fire).
 - **Workflows**: Replaces manual entry with **One-Click Shift Logic** (e.g., Napier Bridge -> Finish Line).

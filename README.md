@@ -1,6 +1,6 @@
-# Vantage Command: Tactical Event HQ
+# Race day event: Tactical Volunteer Management
 
-**Vantage Command** is a high-performance, situational awareness dashboard designed for live event logistics. Built for environments where seconds matter, it replaces fragmented communication with a mission-critical "Command Center" interface.
+**Race day event** is a high-performance, situational awareness dashboard designed for live event logistics. Built for environments where seconds matter, it replaces fragmented communication with a mission-critical "Command Center" interface.
 
 ## 🚀 Key Tactical Advantages
 - **Situational Awareness**: Instant visibility into station capacity via LED-style meters.

@@ -1,6 +1,11 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 
+/**
+ * Capacity Meter component to visualize personnel density.
+ * Uses tactical color coding (Red/Orange/Green) for quick situational awareness.
+ */
 const CapacityMeter = ({ current, total, label }) => {
   const percentage = Math.min((current / total) * 100, 100);
   
@@ -43,6 +48,12 @@ const CapacityMeter = ({ current, total, label }) => {
       </div>
     </div>
   );
+};
+
+CapacityMeter.propTypes = {
+  current: PropTypes.number.isRequired,
+  total: PropTypes.number.isRequired,
+  label: PropTypes.string,
 };
 
 export default CapacityMeter;

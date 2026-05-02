@@ -1,13 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, memo } from 'react';
+import PropTypes from 'prop-types';
 import { UserPlus, ArrowRightLeft, MapPin, Users, CheckCircle2, AlertCircle } from 'lucide-react';
 import CapacityMeter from './CapacityMeter';
 import VolunteerBadge from './VolunteerBadge';
 import AssignmentModal from './AssignmentModal';
 import { clsx } from 'clsx';
 
-const StationCard = ({ station, onAssign, onShift }) => {
+/**
+ * Tactical Station Card component.
+ * Visualizes personnel status and readiness for a specific race-day location.
+ * Memoized to prevent redundant re-renders for efficiency.
+ */
+const StationCard = memo(({ station, onAssign, onShift }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  /**
+   * Calculate current personnel count across zones or direct assignments.
+   */
   const currentAssigned = station.subZones 
     ? station.subZones.reduce((acc, zone) => acc + zone.assigned.length, 0)
     : station.assigned.length;
@@ -16,7 +25,7 @@ const StationCard = ({ station, onAssign, onShift }) => {
   const isEmpty = currentAssigned === 0;
 
   return (
-    <div className="dashboard-card animate-fade-in flex flex-col h-full bg-slate-800 border-slate-700 shadow-2xl">
+    <div className="dashboard-card animate-fade-in flex flex-col h-full bg-slate-800 border-slate-700 shadow-2xl hover:border-slate-600 transition-all group">
       {/* Header */}
       <div className="p-6 pb-4 border-b border-slate-700 flex justify-between items-start bg-slate-800/50">
         <div className="space-y-1">
@@ -42,7 +51,7 @@ const StationCard = ({ station, onAssign, onShift }) => {
             "p-2.5 rounded-xl transition-all shadow-lg",
             isFull 
               ? "bg-slate-700 text-slate-500 cursor-not-allowed" 
-              : "bg-blue-600 text-white hover:bg-blue-500"
+              : "bg-blue-600 text-white hover:bg-blue-500 active:scale-95"
           )}
           disabled={isFull}
           title="Add Volunteer"
@@ -95,14 +104,14 @@ const StationCard = ({ station, onAssign, onShift }) => {
       </div>
 
       {/* Footer Action */}
-      {station.shiftsTo && station.assigned.length > 0 && (
+      {station.shiftsTo && station.assigned.length > 0 && station.id === 'parking' && (
         <div className="p-4 pt-0">
           <button 
             onClick={() => onShift(station.id, station.shiftsTo)}
-            className="w-full btn-action bg-orange-600/10 hover:bg-orange-600 text-orange-500 hover:text-white border border-orange-500/20"
+            className="w-full btn-action bg-orange-600/10 hover:bg-orange-600 text-orange-500 hover:text-white border border-orange-500/20 uppercase font-black tracking-tighter"
           >
             <ArrowRightLeft size={16} />
-            SHIFT TEAM TO REFRESHMENTS
+            {station.shiftLabel || "SHIFT TEAM"}
           </button>
         </div>
       )}
@@ -116,6 +125,22 @@ const StationCard = ({ station, onAssign, onShift }) => {
       />
     </div>
   );
+});
+
+StationCard.propTypes = {
+  station: PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    capacity: PropTypes.number.isRequired,
+    assigned: PropTypes.array,
+    subZones: PropTypes.array,
+    shiftsTo: PropTypes.string,
+    shiftLabel: PropTypes.string,
+  }).isRequired,
+  onAssign: PropTypes.func.isRequired,
+  onShift: PropTypes.func.isRequired,
 };
+
+StationCard.displayName = 'StationCard';
 
 export default StationCard;
