@@ -5,10 +5,12 @@ import helmet from "helmet";
 import morgan from "morgan";
 
 import connectDB from "./config/db.js";
+import healthRoutes from "./routes/healthRoutes.js";
+import * as errorMiddleware from "./middleware/errorMiddleware.js";
 
 dotenv.config();
 
-connectDB();
+await connectDB();
 
 const app = express();
 
@@ -18,16 +20,16 @@ app.use(morgan("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Basic liveness route (kept for backward compatibility)
 app.get("/", (req, res) => {
     res.send("🚀 Race Day Command Backend Running");
 });
 
-app.get("/api/health", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "Race Day Command API is running"
-    });
-});
+// API routes
+app.use("/api", healthRoutes);
+
+// Centralized error handling
+app.use(errorMiddleware);
 
 const PORT = process.env.PORT || 5000;
 
