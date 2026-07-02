@@ -14,14 +14,36 @@ export const LOG_LEVELS = {
 };
 
 export const STATION_IDS = {
-  PARKING: 'parking',
   START_LINE: 'start_line',
-  HYDRATION_1: 'hydration_1',
-  BREAKFAST: 'breakfast',
-  ROUTE_CLEARANCE: 'route_clearance',
   BIB_COLLECTION: 'bib_collection',
-  INFO_DESK: 'info_desk'
+  INFO_DESK: 'info_desk',
+  PARKING: 'parking',
+  HYDRATION_1: 'hydration_1',
+  MEDICAL: 'medical',
+  ROUTE_CLEARANCE: 'route_clearance',
+  BREAKFAST: 'breakfast',
+  FINISH_LINE: 'finish_line'
 };
+
+export const STATION_DISTANCES = {
+  [STATION_IDS.START_LINE]: 0,
+  [STATION_IDS.BIB_COLLECTION]: 200,
+  [STATION_IDS.INFO_DESK]: 400,
+  [STATION_IDS.PARKING]: 800,
+  [STATION_IDS.HYDRATION_1]: 1500,
+  [STATION_IDS.MEDICAL]: 2500,
+  [STATION_IDS.ROUTE_CLEARANCE]: 3500,
+  [STATION_IDS.BREAKFAST]: 4500,
+  [STATION_IDS.FINISH_LINE]: 5000
+};
+
+export const ALERT_TYPES = {
+  VOLUNTEER_SHORTAGE: 'VOLUNTEER_SHORTAGE',
+  RESOURCE_SHORTAGE: 'RESOURCE_SHORTAGE',
+  MEDICAL_EMERGENCY: 'MEDICAL_EMERGENCY'
+};
+
+export const RESOURCE_SAFETY_THRESHOLD = 20; // 20% remaining is critical
 
 export const UI_STRINGS = {
   APP_NAME: 'Race Day Event',

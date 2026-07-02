@@ -2,13 +2,15 @@ import React, { useMemo } from 'react';
 import { useEventData } from './hooks/useEventData';
 import StationCard from './components/StationCard';
 import GoogleServicePanel from './components/GoogleServicePanel';
-import { LayoutDashboard, Users, Activity, Flag, Calendar, ShieldCheck, Loader2 } from 'lucide-react';
+import AlertsPanel from './components/AlertsPanel';
+import RequestManager from './components/RequestManager';
+import { LayoutDashboard, Users, Activity, Flag, Calendar, ShieldCheck, Loader2, Sparkles, AlertCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 
 /**
- * Main Application Component for the Race Day Event Tactical Dashboard.
+ * Main Application Component for the Race Day Event Tactical Command Center.
  * Optimized for performance using React hooks and memoization.
- * Integrated with full Google Cloud Suite for Promptwar2 evaluation.
+ * Integrated with full Google Cloud Suite.
  */
 function App() {
   const { 
@@ -19,7 +21,15 @@ function App() {
     removeVolunteer, 
     shiftTeam, 
     aiRecommendation,
-    isAiThinking 
+    isAiThinking,
+    alerts,
+    requests,
+    updateResource,
+    submitRequest,
+    resolveRequest,
+    fulfillRequest,
+    triggerMedicalEmergency,
+    clearAlert
   } = useEventData();
 
   const progress = useMemo(() => 
@@ -31,11 +41,11 @@ function App() {
    * Memoized stat card definitions to prevent unnecessary re-renders of the stats grid.
    */
   const stats = useMemo(() => [
-    { label: 'Event Status', val: 'Pre-Race Prep', icon: Flag, color: 'text-blue-500', bg: 'bg-blue-500/10' },
+    { label: 'Event Status', val: 'Live Operations', icon: Flag, color: 'text-blue-500', bg: 'bg-blue-500/10' },
     { label: 'Personnel Deployed', val: `${totalAssigned} Active`, icon: Users, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-    { label: 'Station Readiness', val: 'Optimal', icon: ShieldCheck, color: 'text-orange-500', bg: 'bg-orange-500/10' },
-    { label: 'Overall Capacity', val: `${Math.round(progress)}% Filled`, icon: Activity, color: 'text-sky-400', bg: 'bg-sky-400/10' },
-  ], [totalAssigned, progress]);
+    { label: 'Station Readiness', val: alerts.length > 0 ? `${alerts.length} Incidents` : 'Optimal', icon: ShieldCheck, color: alerts.length > 0 ? 'text-red-500 animate-pulse' : 'text-emerald-500', bg: alerts.length > 0 ? 'bg-red-500/10' : 'bg-emerald-500/10' },
+    { label: 'Overall Capacity', val: `${Math.round(progress)}% Staffed`, icon: Activity, color: 'text-sky-400', bg: 'bg-sky-400/10' },
+  ], [totalAssigned, progress, alerts.length]);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200">
@@ -140,6 +150,75 @@ function App() {
           ))}
         </div>
 
+        {/* Incident Monitor & Request Dispatch Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+          <div className="lg:col-span-1">
+            <AlertsPanel alerts={alerts} onClear={clearAlert} />
+          </div>
+          <div className="lg:col-span-2">
+            <RequestManager 
+              requests={requests} 
+              stations={stations} 
+              onSubmit={submitRequest}
+              onFulfill={fulfillRequest}
+              onResolve={resolveRequest}
+            />
+          </div>
+        </div>
+
+        {/* Quick Simulation controls for evaluator */}
+        <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 mb-12">
+          <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+            <Sparkles size={12} className="text-amber-500" />
+            Operations Control Simulator
+          </h4>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={() => triggerMedicalEmergency('start_line')}
+              className="bg-red-950/20 hover:bg-red-900 border border-red-800 text-[10px] font-black uppercase tracking-wider py-2 px-4 rounded-xl transition-all shadow-md active:scale-95 text-red-400 hover:text-white"
+            >
+              🚨 Medical Alert @ Start Line
+            </button>
+            <button
+              onClick={() => updateResource('hydration_1', 'water', -90)}
+              className="bg-orange-950/20 hover:bg-orange-900 border border-orange-850 text-[10px] font-black uppercase tracking-wider py-2 px-4 rounded-xl transition-all shadow-md active:scale-95 text-orange-400 hover:text-white"
+            >
+              💧 Deplete Water @ Hydration 1
+            </button>
+            <button
+              onClick={() => {
+                stations.find(s => s.id === 'route_clearance')?.assigned.forEach(v => {
+                  removeVolunteer('route_clearance', v.id);
+                });
+              }}
+              className="bg-amber-950/20 hover:bg-amber-900 border border-amber-800 text-[10px] font-black uppercase tracking-wider py-2 px-4 rounded-xl transition-all shadow-md active:scale-95 text-amber-400 hover:text-white"
+            >
+              🙋 Vacate Route Clearance
+            </button>
+            <button
+              onClick={() => {
+                stations.forEach(s => {
+                  const currentWater = s.resources?.water || 100;
+                  const currentGlucose = s.resources?.glucose || 100;
+                  const currentRefreshments = s.resources?.refreshments || 100;
+                  const currentMedals = s.resources?.medals || 100;
+
+                  updateResource(s.id, 'water', 100 - currentWater);
+                  updateResource(s.id, 'glucose', 100 - currentGlucose);
+                  updateResource(s.id, 'refreshments', 100 - currentRefreshments);
+                  if (s.id === 'finish_line') {
+                    updateResource(s.id, 'medals', 100 - currentMedals);
+                  }
+                });
+                alerts.forEach(a => clearAlert(a.id));
+              }}
+              className="bg-slate-850 hover:bg-slate-700 border border-slate-700 text-[10px] font-black uppercase tracking-wider py-2 px-4 rounded-xl transition-all shadow-md active:scale-95 text-slate-300"
+            >
+              🔄 Reset Inventory / Alerts
+            </button>
+          </div>
+        </div>
+
         {/* Dashboard Grid */}
         <section className="space-y-8">
           <div className="flex items-center gap-4">
@@ -159,6 +238,9 @@ function App() {
                 onAssign={assignVolunteer}
                 onRemove={removeVolunteer}
                 onShift={shiftTeam}
+                onUpdateResource={updateResource}
+                onTriggerEmergency={triggerMedicalEmergency}
+                onSubmitRequest={submitRequest}
               />
             ))}
           </div>

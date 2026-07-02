@@ -11,7 +11,15 @@ import { clsx } from 'clsx';
  * Visualizes personnel status and readiness for a specific race-day location.
  * Memoized to prevent redundant re-renders for efficiency.
  */
-const StationCard = memo(({ station, onAssign, onRemove, onShift }) => {
+const StationCard = memo(({ 
+  station, 
+  onAssign, 
+  onRemove, 
+  onShift,
+  onUpdateResource,
+  onTriggerEmergency,
+  onSubmitRequest
+}) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   /**
@@ -64,6 +72,67 @@ const StationCard = memo(({ station, onAssign, onRemove, onShift }) => {
       <div className="p-6 space-y-6 flex-grow">
         <CapacityMeter current={currentAssigned} total={station.capacity} label="Personnel Status" />
 
+        {/* Resource Tracker Section */}
+        {station.resources && (
+          <div className="space-y-3 border-t border-b border-slate-700/50 py-4">
+            <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] flex justify-between">
+              <span>Station Inventory</span>
+              <span className="text-[8px] text-amber-500 font-bold uppercase tracking-widest">Simulate +/-</span>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {Object.entries(station.resources).map(([key, val]) => {
+                // Filter out medals at non-finish / non-breakfast zones
+                if (key === 'medals' && val === 0 && station.id !== 'breakfast' && station.id !== 'finish_line') return null;
+
+                const isLow = val <= 20;
+                return (
+                  <div 
+                    key={key} 
+                    className={clsx(
+                      "bg-slate-900 border p-2.5 rounded-xl flex flex-col justify-between transition-all",
+                      isLow ? "border-red-500/40 bg-red-950/5 shadow-[0_0_8px_rgba(239,68,68,0.1)]" : "border-slate-800"
+                    )}
+                  >
+                    <div className="flex justify-between items-center mb-1">
+                      <span className={clsx("text-[10px] font-bold uppercase tracking-wide", isLow ? "text-red-400 animate-pulse" : "text-slate-400")}>
+                        {key} {isLow && "⚠️"}
+                      </span>
+                      <span className={clsx("text-xs font-black tabular-nums", isLow ? "text-red-400" : "text-slate-200")}>
+                        {val}%
+                      </span>
+                    </div>
+                    {/* Progress indicator */}
+                    <div className="h-1.5 w-full bg-slate-800 rounded overflow-hidden mb-2">
+                      <div 
+                        className={clsx(
+                          "h-full rounded transition-all duration-500",
+                          isLow ? "bg-red-500 animate-pulse shadow-[0_0_6px_rgba(239,68,68,0.4)]" : "bg-blue-500"
+                        )}
+                        style={{ width: `${val}%` }}
+                      />
+                    </div>
+                    {/* Controls */}
+                    <div className="flex gap-1 justify-end">
+                      <button 
+                        onClick={() => onUpdateResource(station.id, key, -10)}
+                        className="w-6 h-5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold rounded flex items-center justify-center text-slate-400 active:scale-90"
+                      >
+                        -
+                      </button>
+                      <button 
+                        onClick={() => onUpdateResource(station.id, key, 10)}
+                        className="w-6 h-5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold rounded flex items-center justify-center text-slate-400 active:scale-90"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="space-y-4">
           <div className="flex items-center justify-between text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">
             <span className="flex items-center gap-1.5"><Users size={12} /> Assigned Personnel</span>
@@ -93,9 +162,34 @@ const StationCard = memo(({ station, onAssign, onRemove, onShift }) => {
         </div>
       </div>
 
-      {/* Footer Action - Enabled for all stations with targets */}
-      {station.shiftsTo && (
-        <div className="p-4 pt-0">
+      {/* Actions Section */}
+      <div className="p-6 pt-0 space-y-3">
+        {/* Support & Incident Row */}
+        <div className="grid grid-cols-3 gap-2">
+          <button
+            onClick={() => onTriggerEmergency(station.id)}
+            className="bg-red-950/20 hover:bg-red-600 text-red-500 hover:text-white border border-red-500/20 hover:border-red-500 text-[10px] font-black uppercase tracking-wider py-2.5 rounded-xl transition-all shadow-md active:scale-95 text-center flex items-center justify-center gap-1"
+            title="Trigger Medical Alert"
+          >
+            🚨 Emer.
+          </button>
+          <button
+            onClick={() => onSubmitRequest(station.id, 'volunteer', 'Request volunteer reinforcement')}
+            className="bg-slate-900 hover:bg-blue-600 border border-slate-800 text-[10px] font-black uppercase tracking-wider py-2.5 rounded-xl transition-all shadow-md active:scale-95 text-center text-slate-400 hover:text-white"
+            title="Request Volunteers"
+          >
+            🙋 +Staff
+          </button>
+          <button
+            onClick={() => onSubmitRequest(station.id, 'supply', 'Request water/glucose replenishment')}
+            className="bg-slate-900 hover:bg-orange-600 border border-slate-800 text-[10px] font-black uppercase tracking-wider py-2.5 rounded-xl transition-all shadow-md active:scale-95 text-center text-slate-400 hover:text-white"
+            title="Request Supply"
+          >
+            📦 +Supp.
+          </button>
+        </div>
+
+        {station.shiftsTo && (
           <button 
             onClick={() => onShift(station.id, station.shiftsTo)}
             disabled={isEmpty}
@@ -109,8 +203,8 @@ const StationCard = memo(({ station, onAssign, onRemove, onShift }) => {
             <ArrowRightLeft size={16} className={!isEmpty ? "animate-pulse" : ""} />
             {station.shiftLabel || `Move to ${station.shiftsTo}`}
           </button>
-        </div>
-      )}
+        )}
+      </div>
 
       <AssignmentModal 
         isOpen={isModalOpen}
@@ -130,12 +224,16 @@ StationCard.propTypes = {
     capacity: PropTypes.number.isRequired,
     assigned: PropTypes.array.isRequired,
     subZones: PropTypes.array,
+    resources: PropTypes.object,
     shiftsTo: PropTypes.string,
     shiftLabel: PropTypes.string,
   }).isRequired,
   onAssign: PropTypes.func.isRequired,
   onRemove: PropTypes.func.isRequired,
   onShift: PropTypes.func.isRequired,
+  onUpdateResource: PropTypes.func.isRequired,
+  onTriggerEmergency: PropTypes.func.isRequired,
+  onSubmitRequest: PropTypes.func.isRequired,
 };
 
 StationCard.displayName = 'StationCard';
